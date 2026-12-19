@@ -1,0 +1,14 @@
+[Unit]
+Description=b.meet video meeting service
+
+[Container]
+Image=ghcr.io/itsbppradhan/b.meet:v0.1.0
+ContainerName=b-meet
+PublishPort=3000:3000
+EnvironmentFile=%h/Documents/meet/.env
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
