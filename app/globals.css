@@ -137,3 +137,38 @@ button:active, [role="button"]:active {
 #drag-reg {
   -webkit-app-region: drag;
 }
+
+.wco-meeting-titlebar {
+  --wco-inline-inset: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .wco-meeting-titlebar {
+    --wco-inline-inset: 1.25rem;
+  }
+}
+
+@media (display-mode: window-controls-overlay) {
+  .wco-titlebar-area {
+    left: env(titlebar-area-x, 0px);
+    width: env(titlebar-area-width, 100%);
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .wco-meeting-titlebar {
+    position: relative;
+    width: calc(env(titlebar-area-width, 100%) - var(--wco-inline-inset));
+  }
+
+  .wco-drag-region {
+    app-region: drag;
+    -webkit-app-region: drag;
+  }
+
+  .wco-drag-region :is(a, button, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"]) {
+    app-region: no-drag;
+    -webkit-app-region: no-drag;
+  }
+}

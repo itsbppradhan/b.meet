@@ -61,10 +61,10 @@ const Navbar = () => {
     pathname.startsWith("/settings");
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-3 sm:px-7">
+    <header className="wco-titlebar-area sticky top-0 z-30 px-4 pt-3 sm:px-7">
       <nav
         aria-label="Main navigation"
-        className={`mx-auto flex h-14 max-w-[1180px] items-center justify-between rounded-full ${
+        className={`wco-drag-region mx-auto flex h-14 max-w-[1180px] items-center justify-between rounded-full ${
           isScheduleHome
             ? "border-transparent bg-transparent px-0 backdrop-blur-none sm:border-black/5 sm:bg-white/90 sm:px-4 sm:backdrop-blur-xl"
             : isBackPage

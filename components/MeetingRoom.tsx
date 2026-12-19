@@ -476,7 +476,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
 
   return (
     <section className="flex h-dvh w-full flex-col overflow-hidden bg-white px-3 pb-3 pt-2 text-[#141414] sm:px-5 sm:pb-5">
-      <header className="mx-auto flex h-14 w-full max-w-[1440px] shrink-0 items-center justify-between gap-3">
+      <header className="wco-titlebar-area wco-meeting-titlebar wco-drag-region mx-auto flex h-14 w-full max-w-[1440px] shrink-0 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Button
             isIconOnly

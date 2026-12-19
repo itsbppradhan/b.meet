@@ -1,12 +1,16 @@
 import Navbar from '@/components/Navbar'
 import { authOptions } from '@/auth'
 import { getServerSession } from 'next-auth'
-import { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import React, { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: "Anshu Meet",
   description: "Your meetings, clearly together.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F4F4F2",
 };
 
 const HomeLayout = async ({children}: {children: ReactNode }) => {
