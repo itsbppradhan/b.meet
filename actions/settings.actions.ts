@@ -83,7 +83,7 @@ const revokePersonalRoom = async (client: StreamClient, roomId: string, userId: 
 
   const call = client.video.call(room.type, room.id);
   if (!room.ended_at) await call.end();
-  await call.delete({ hard: false });
+  await call.delete({ hard: true });
 };
 
 export async function regeneratePersonalRoomLink() {
@@ -171,7 +171,16 @@ export async function deleteAllMeetings(deleteRecordings: boolean) {
       }
       if (!callData.ended_at) await call.end();
       await truncateMeetingChat(client, meeting.call.id, meeting.call.type);
-      await call.delete({ hard: deleteRecordings });
+      if (deleteRecordings) {
+        await call.delete({ hard: true });
+      } else {
+        await call.update({
+          custom: {
+            ...callData.custom,
+            meeting_deleted_by_owner: true,
+          },
+        });
+      }
       deletedMeetings += 1;
     } catch (cause) {
       const detail = cause instanceof Error ? cause.message : "Please try again.";

@@ -26,7 +26,8 @@ const formatRecordingDate = (date: string) => {
 };
 
 const CallList = ({ type }: { type: CallListType }) => {
-  const { endedCalls, upcomingCalls, ongoingCalls, canceledCalls, callRecordings, isLoading, error } = useGetCalls();
+  const { endedCalls, upcomingCalls, ongoingCalls, canceledCalls, callRecordings, isLoading, error } =
+    useGetCalls(type === "recordings");
   const [recordings, setRecordings] = useState<RecordingItem[]>([]);
   const [isLoadingRecordings, setIsLoadingRecordings] = useState(type === "recordings");
   const [recordingError, setRecordingError] = useState("");

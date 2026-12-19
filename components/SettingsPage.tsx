@@ -85,8 +85,10 @@ const SettingsPage = () => {
     try {
       const { deletedMeetings, recordingsDeleted } = await deleteAllMeetings(deleteRecordings);
       toast({
-        title: `${deletedMeetings} meeting${deletedMeetings === 1 ? "" : "s"} deleted`,
-        description: recordingsDeleted ? "Meeting recordings were permanently deleted too." : undefined,
+        title: `${deletedMeetings} meeting${deletedMeetings === 1 ? "" : "s"} removed`,
+        description: recordingsDeleted
+          ? "Meeting recordings were permanently deleted too."
+          : "Recordings were kept and remain available in Recordings.",
       });
       setIsDeleteDialogOpen(false);
       setDeleteRecordings(false);
@@ -196,7 +198,7 @@ const SettingsPage = () => {
           />
           <ModalHeader className="px-6 pt-14 text-xl font-semibold">Regenerate Personal Room link?</ModalHeader>
           <ModalBody className="px-6 py-2 text-sm text-zinc-600">
-            The current link will stop working. You can copy the new link from your Personal Room page.
+            The current link will stop working, and its recordings and related call data will be permanently deleted. You can copy the new link from your Personal Room page.
           </ModalBody>
           <ModalFooter className="flex flex-col gap-2 px-6 pb-6">
             <Button
@@ -247,7 +249,7 @@ const SettingsPage = () => {
               />
               <span>
                 <span className="block text-sm font-medium">Also permanently delete recordings</span>
-                <span className="mt-1 block text-xs text-zinc-500">Unchecked recordings are kept.</span>
+                <span className="mt-1 block text-xs text-zinc-500">Unchecked recordings are kept and remain available in Recordings.</span>
               </span>
             </label>
           </ModalBody>

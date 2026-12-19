@@ -2,7 +2,7 @@ import { useSession } from "next-auth/react";
 import { Call, useStreamVideoClient } from "@stream-io/video-react-sdk"
 import { useCallback, useEffect, useState } from "react"
 
-export const useGetCalls = () => {
+export const useGetCalls = (includeRemovedMeetings = false) => {
   const [calls, setCalls] = useState<Call[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>();
@@ -23,21 +23,25 @@ export const useGetCalls = () => {
     try {
       const { calls } = await client.queryCalls({
         sort: [{ field: "starts_at", direction: -1 }],
+        limit: 100,
         filter_conditions: {
-          starts_at: { $exists: true },
           $or: [
             { created_by_user_id: user.id },
             { members: { $in: [user.id] } },
+            { "custom.personal_room_owner_id": user.id },
           ],
         },
       });
-      setCalls(calls.filter(({ type, state }) => type !== "default" || Boolean(state.endedAt)));
+      setCalls(calls.filter(({ type, state }) =>
+        (type !== "default" || Boolean(state.endedAt)) &&
+        (includeRemovedMeetings || state.custom?.meeting_deleted_by_owner !== true),
+      ));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load meetings.");
     } finally {
       setIsLoading(false);
     }
-  }, [client, user?.id]);
+  }, [client, includeRemovedMeetings, user?.id]);
 
   useEffect(() => {
     void loadCalls();

@@ -152,7 +152,9 @@ export async function resolveMeetingCode(code: string) {
     filter_conditions: { "custom.meeting_code": code },
     limit: 2,
   });
-  const supportedCalls = calls.filter(({ call }) => call.type !== "default");
+  const supportedCalls = calls.filter(
+    ({ call }) => call.type !== "default" && call.custom?.meeting_deleted_by_owner !== true,
+  );
   if (supportedCalls.length !== 1) {
     return {
       ok: false as const,
@@ -194,6 +196,9 @@ export async function resolveMeetingCallType(
     validateCallType(callTypeHint);
     try {
       const { call } = await client.video.call(callTypeHint, callId).get();
+      if (call.custom?.meeting_deleted_by_owner === true) {
+        return { ok: false as const, message: "This meeting has been deleted." };
+      }
       if (
         (isPersonalRoomLink ||
           call.id === call.created_by.id ||
@@ -216,8 +221,12 @@ export async function resolveMeetingCallType(
     limit: 10,
   });
   const resolvedCall =
-    calls.find(({ call }) => call.type === STREAM_CALL_TYPE)?.call ??
-    calls.find(({ call }) => call.type !== "default")?.call;
+    calls.find(
+      ({ call }) => call.type === STREAM_CALL_TYPE && call.custom?.meeting_deleted_by_owner !== true,
+    )?.call ??
+    calls.find(
+      ({ call }) => call.type !== "default" && call.custom?.meeting_deleted_by_owner !== true,
+    )?.call;
   if (
     resolvedCall &&
     (isPersonalRoomLink ||
