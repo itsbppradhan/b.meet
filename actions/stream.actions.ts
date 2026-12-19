@@ -1,13 +1,15 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/auth";
 import { StreamClient } from "@stream-io/node-sdk"
 
 const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 const apiSecret = process.env.STREAM_SECRET_KEY;
 
 export const tokenProvider = async () => {
-  const user = await currentUser();
+  const session = await getServerSession(authOptions);
+  const user = session?.user;
 
   if(!user) throw new Error('User is not logged in');
   if(!apiKey) throw new Error('No Api key');

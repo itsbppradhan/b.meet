@@ -1,12 +1,7 @@
-import { SignUp } from '@clerk/nextjs';
-import React from 'react';
+import { redirect } from "next/navigation";
 
 const SignUpPage: React.FC = () => {
-  return (
-    <main className='flex h-screen w-full items-center justify-center overflow-visible pt-64'>
-      <SignUp />
-    </main>
-  );
+  redirect("/sign-in");
 }
 
 export default SignUpPage;

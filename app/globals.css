@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bmeet-canvas: #ffffff;
+  --bmeet-warm: #f4f4f2;
+  --bmeet-sage: #dce5e1;
+  --bmeet-charcoal: #141414;
+  --bmeet-coral: #d16658;
+}
+
+body {
+  background: var(--bmeet-canvas);
+  color: var(--bmeet-charcoal);
+  letter-spacing: -0.02em;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+button, [role="button"] {
+  transition: transform 160ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+
+button:active, [role="button"]:active {
+  transform: scale(0.96);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -30,6 +53,23 @@
   color: white;
 }
 
+.meeting-setup-preview.str-video__video-preview-container {
+  width: 100%;
+  height: 100%;
+  border: 0 !important;
+  border-block: 0 !important;
+  border-inline: 0 !important;
+  border-radius: 28px;
+  background: #141414;
+  box-shadow: none;
+}
+
+.meeting-setup-preview .str-video__video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .str-video__participant-list {
   background-color: #1c1f2e;
   padding: 10px;
@@ -53,52 +93,6 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
-/* ==== clerk class override ===== */
-
-/* .cl-internal-13ipea7 > :not(:first-of-type){
-  display: none;
-} */
-.cl-internal-df7v37{
-  display: none;
-}
-.cl-internal-piyvrh{
-  display: none;
-}
-.cl-internal-y44tp9{
-  display: none;
-}
-.cl-internal-16vtwdp{
-  display: none;
-}
-
-.cl-providerIcon__github{
-  filter: invert(1);
-}
-
-.cl-userButtonPopoverActionButtonIcon {
-  color: white;
-}
-
-.cl-logoBox {
-  height: 40px;
-}
-.cl-dividerLine {
-  background: #252a41;
-  height: 2px;
-}
-
-.cl-socialButtonsIconButton {
-  border: 3px solid #565761;
-}
-
-.cl-internal-wkkub3 {
-  color: white;
-}
-.cl-userButtonPopoverActionButton {
-  color: white;
-}
-
-/* =============================== */
 
 @layer utilities {
   .flex-center {

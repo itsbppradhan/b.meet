@@ -1,9 +1,10 @@
 import { Call, useStreamVideoClient } from "@stream-io/video-react-sdk"
 import { useEffect, useState } from "react"
 
-export const useGetCallById = (id: string | string[]) => {
+export const useGetCallById = (id: string, callType: string) => {
   const [call, setCall] = useState<Call>()
   const [isCallLoading, setIsCallLoading] = useState(true)
+  const [error, setError] = useState<string>()
 
   const client = useStreamVideoClient();
 
@@ -11,19 +12,22 @@ export const useGetCallById = (id: string | string[]) => {
     if(!client) return;
 
     const loadCall = async () => {
-      const { calls } = await client.queryCalls({
-        filter_conditions: {
-          id
-        }
-      })
-
-      if(calls.length > 0) setCall(calls[0]);
-      setIsCallLoading(false);
+      setIsCallLoading(true);
+      setError(undefined);
+      try {
+        const call = client.call(callType, id);
+        await call.get();
+        setCall(call);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Could not load this meeting.');
+      } finally {
+        setIsCallLoading(false);
+      }
     }
 
     loadCall();
-  }, [client, id])
+  }, [callType, client, id])
   
-  return { call, isCallLoading};
+  return { call, isCallLoading, error };
 
 }

@@ -42,6 +42,19 @@ Unlike other meeting platforms trapped behind closed doors, **b.meet is open-sou
 ## 🔒 Security You Can Trust
 Your **privacy is non-negotiable**. We protect your data with **enterprise-grade security protocols**, ensuring your conversations stay **private and secure**.
 
+### Stream call membership
+
+New meetings use the `strict` Stream call type. The app no longer accepts `default` call type links, so existing meetings created with `default` will not be joinable from b.meet. To apply member-only join and host moderation permissions, run a dry run and then explicitly apply the changes using credentials from `.env.local`:
+
+```powershell
+node --env-file=.env.local scripts/configure-stream-call-type.mjs strict
+node --env-file=.env.local scripts/configure-stream-call-type.mjs strict --apply
+```
+
+The script removes `join-call` from `user` (and `guest` if present), grants it to `call_member`, `host`, and `admin`, and grants `mute-users`, `kick-user`, and `remove-call-member` to `host` and `admin`. Existing `user` grants are copied to `call_member` to preserve participant features; other role grants and call settings are preserved. Approved attendees are added as call members before joining.
+
+Incoming meeting chat messages show a clickable in-app toast when the meeting page is visible; browser notifications can be enabled in Settings for messages received while it is hidden. Meeting reminders appear while b.meet is open when an upcoming meeting is less than 10 minutes away. Notifications when the app is closed require a separate push-notification service and are not enabled.
+
 ---
 
 ## 🚀 Why b.meet Stands Out

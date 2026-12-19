@@ -3,11 +3,11 @@ import React from 'react'
 
 const Previous = () => {
   return (
-    <section className='flex size-full flex-col gap-10 text-white'>
-      <h1 className='text-3xl font-bold'>
-        Previous
+    <section className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
+      <h1 className="text-3xl font-medium tracking-tight text-[#141414] sm:text-4xl">
+        Previous meetings
       </h1>
-      <CallList type='ended'/>
+      <CallList type="ended" />
     </section>
   )
 }

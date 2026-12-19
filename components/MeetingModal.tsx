@@ -1,11 +1,15 @@
-import React, { ReactNode } from 'react'
+"use client";
+
 import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog"
-import Image from 'next/image';
-import { cn } from '@/lib/utils';
-import { Button } from './ui/button';
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from "@heroui/react";
+import { ReactNode } from "react";
+import ModalCloseButton from "@/components/ui/ModalCloseButton";
 
 interface MeetingModalProps {
   isOpen: boolean;
@@ -13,47 +17,56 @@ interface MeetingModalProps {
   title: string;
   className?: string;
   children?: ReactNode;
-  handleClick?: () => void;
+  handleClick?: () => void | Promise<void>;
   buttonText?: string;
   image?: string;
   buttonIcon?: string;
+  isLoading?: boolean;
 }
 
-const MeetingModal = ({isOpen, onClose, title, className, children, handleClick, buttonText, image, buttonIcon}: MeetingModalProps) => {
+export default function MeetingModal({
+  isOpen,
+  onClose,
+  title,
+  className,
+  children,
+  handleClick,
+  buttonText = "Schedule Meeting",
+  isLoading = false,
+}: MeetingModalProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className='flex w-full max-w-[520px] flex-col gap-6 border-none bg-dark-1 px-6 py-9 text-white'>
-        <div className='flex flex-col gap-6'>
-          {image && (
-            <div className='flex justify-center'>
-              <Image
-                src={image}
-                alt="image"
-                width={72}
-                height={72}
-              />
-            </div>
-          )}
-          <h1 className={cn('text-3xl font-bold leading-[42px]', className)}>{title}</h1>
-          {children}
-          <Button 
-            className='bg-blue-1 focus-visible:ring-0 focus-visible:ring-offset-0'
-            onClick={handleClick}
-          >
-            {buttonIcon && (
-              <Image 
-                src={buttonIcon}
-                alt="button icon"
-                height={20}
-                width={20}
-              />
-            )} &nbsp;
-            {buttonText || 'Schedule Meeting'}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      placement="center"
+      backdrop="blur"
+      hideCloseButton
+      classNames={{
+        backdrop: "bg-black/40",
+        base: "relative rounded-[28px] border border-black/5 bg-[#F4F4F2] text-[#141414]",
+      }}
+    >
+      <ModalContent className="relative">
+        <ModalCloseButton onPress={onClose} isDisabled={isLoading} />
+        <ModalHeader className={`px-6 pt-14 text-2xl font-semibold tracking-tight ${className || ""}`}>
+          {title}
+        </ModalHeader>
+        <ModalBody className="gap-5 px-6 py-2">{children}</ModalBody>
+        {handleClick && (
+          <ModalFooter className="px-6 pb-6">
+            <Button
+              className="h-12 w-full rounded-full bg-[#141414] font-medium text-white"
+              isDisabled={isLoading}
+              isLoading={isLoading}
+              onPress={handleClick}
+            >
+              {buttonText}
+            </Button>
+          </ModalFooter>
+        )}
+      </ModalContent>
+    </Modal>
+  );
 }
-
-export default MeetingModal

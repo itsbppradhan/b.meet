@@ -1,12 +1,5 @@
-import { SignIn } from '@clerk/nextjs'
-import React from 'react'
+import OnboardingLanding from "@/components/OnboardingLanding";
 
-const SignInPage = () => {
-  return (
-    <main className='flex h-screen w-full items-center justify-center'>
-      <SignIn />
-    </main>
-  )
+export default function SignInPage() {
+  return <OnboardingLanding />;
 }
-
-export default SignInPage
