@@ -55,10 +55,10 @@ import { ToastAction } from "@/components/ui/toast";
 import ModalCloseButton from "@/components/ui/ModalCloseButton";
 import Loader from "./Loader";
 import MeetingChat from "./MeetingChat";
+import { ParticipantGrid, ParticipantStrip, type Participant } from "./ParticipantViews";
 import ScreenShareStage from "./ScreenShareStage";
 
 type SidePanel = "chat" | "participants";
-type Participant = ReturnType<ReturnType<typeof useCallStateHooks>["useParticipants"]>[number];
 type Guest = { id: string; name: string; proof: string; requestId?: string };
 type PendingJoinRequest = {
   id: string;
@@ -66,30 +66,6 @@ type PendingJoinRequest = {
   username?: string;
   kind: "member" | "guest";
 };
-
-const ParticipantTile = ({ participant, trackType = "videoTrack", labelPosition = "bottom" }: {
-  participant: Participant;
-  trackType?: "videoTrack" | "screenShareTrack";
-  labelPosition?: "top" | "bottom";
-}) => (
-  <div className="relative min-h-0 min-w-0 overflow-hidden rounded-[24px] bg-[#202020]">
-    <ParticipantView
-      participant={participant}
-      trackType={trackType}
-      ParticipantViewUI={null}
-      className="h-full w-full"
-    />
-    <span className={`absolute left-2 max-w-[80%] truncate rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-xs text-white backdrop-blur-md ${labelPosition === "top" ? "top-2" : "bottom-2"}`}>
-      {participant.name || participant.userId}
-      {participant.isLocalParticipant ? " · You" : ""}
-    </span>
-    {!participant.publishedTracks.includes(SfuModels.TrackType.AUDIO) && (
-      <span className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md" aria-label="Microphone muted">
-        <MicOff size={14} aria-hidden="true" />
-      </span>
-    )}
-  </div>
-);
 
 const MeetingRoom = ({ guest }: { guest?: Guest }) => {
   const searchParams = useSearchParams();
@@ -108,6 +84,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
   const [participantToRemove, setParticipantToRemove] = useState<Participant>();
   const [actionError, setActionError] = useState("");
   const [pendingJoinRequests, setPendingJoinRequests] = useState<PendingJoinRequest[]>([]);
+  const [lastRemoteSpeakerId, setLastRemoteSpeakerId] = useState<string>();
   const call = useCall();
   const hooks = useCallStateHooks();
   const callingState = hooks.useCallCallingState();
@@ -168,6 +145,12 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
       });
     }
   }, [activePanel, call?.id, isMobilePanelOpen, showChatPanel, toast]);
+
+  useEffect(() => {
+    if (dominantSpeaker && !dominantSpeaker.isLocalParticipant) {
+      setLastRemoteSpeakerId(dominantSpeaker.sessionId);
+    }
+  }, [dominantSpeaker]);
 
   useEffect(() => {
     if (
@@ -239,12 +222,20 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
   if (callingState !== CallingState.JOINED) return <Loader />;
   if (!call) return <Loader />;
 
+  const remoteParticipants = participants.filter((participant) => !participant.isLocalParticipant);
   const screenShareParticipant = participants.find((participant) =>
     participant.publishedTracks.includes(SfuModels.TrackType.SCREEN_SHARE),
   );
-  const spotlight = screenShareParticipant || dominantSpeaker || localParticipant || participants[0];
+  const activeRemoteSpeaker =
+    (dominantSpeaker && !dominantSpeaker.isLocalParticipant ? dominantSpeaker : undefined) ||
+    remoteParticipants.find((participant) => participant.sessionId === lastRemoteSpeakerId) ||
+    remoteParticipants[0];
+  const spotlight =
+    screenShareParticipant || activeRemoteSpeaker || localParticipant || participants[0];
   const spotlightTrack = screenShareParticipant ? "screenShareTrack" : "videoTrack";
-  const otherParticipants = participants.filter((participant) => participant !== spotlight);
+  const otherParticipants = participants.filter(
+    (participant) => participant.sessionId !== spotlight?.sessionId,
+  );
   const isOwner = Boolean(
     localParticipant && call.state.createdBy && localParticipant.userId === call.state.createdBy.id,
   );
@@ -370,7 +361,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
     }
   };
 
-  const isDockDocked = Boolean(screenShareParticipant) && !isGrid;
+  const isDockDocked = Boolean(screenShareParticipant) || isGrid;
 
   const callControlDock = (
     <div
@@ -567,12 +558,10 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
       <div className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
         <main className="relative flex min-h-0 flex-col gap-3 pb-20 lg:pb-0">
           {isGrid ? (
-            <div className="relative grid min-h-0 flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
-              {participants.map((participant) => (
-                <ParticipantTile key={participant.sessionId} participant={participant} labelPosition="top" />
-              ))}
+            <>
+              <ParticipantGrid participants={participants} />
               {callControlDock}
-            </div>
+            </>
           ) : screenShareParticipant ? (
             <>
               <ScreenShareStage
@@ -581,13 +570,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
                 isTranscribing={isTranscribing}
                 captionText={captions.at(-1)?.text}
               />
-              {otherParticipants.length > 0 && (
-                <div className="grid h-24 shrink-0 grid-cols-2 gap-2 sm:h-28 sm:grid-cols-4">
-                  {otherParticipants.slice(0, 4).map((participant) => (
-                    <ParticipantTile key={participant.sessionId} participant={participant} />
-                  ))}
-                </div>
-              )}
+              <ParticipantStrip participants={otherParticipants} />
               {callControlDock}
             </>
           ) : (
@@ -624,13 +607,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
                 )}
                 {callControlDock}
               </div>
-              {otherParticipants.length > 0 && (
-                <div className="grid h-24 shrink-0 grid-cols-2 gap-2 sm:h-28 sm:grid-cols-4">
-                  {otherParticipants.slice(0, 4).map((participant) => (
-                    <ParticipantTile key={participant.sessionId} participant={participant} />
-                  ))}
-                </div>
-              )}
+              <ParticipantStrip participants={otherParticipants} />
             </>
           )}
 
