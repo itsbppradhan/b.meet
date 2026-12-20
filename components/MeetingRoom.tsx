@@ -518,7 +518,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
           <Button
             isIconOnly
             aria-label={isMobilePanelOpen && activePanel === "participants" ? "Close participants" : "Show participants"}
-            className={`size-10 min-w-10 rounded-full ${isMobilePanelOpen && activePanel === "participants" ? "bg-[#141414] text-white" : "bg-[#F4F4F2] text-[#141414]"}`}
+            className={`size-10 min-w-10 rounded-full lg:hidden ${isMobilePanelOpen && activePanel === "participants" ? "bg-[#141414] text-white" : "bg-[#F4F4F2] text-[#141414]"}`}
             onPress={() => toggleMobilePanel("participants")}
           >
             <Users size={17} aria-hidden="true" />
@@ -532,7 +532,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
                   ? "Close chat"
                   : "Open chat"
             }
-            className={`size-10 min-w-10 overflow-visible rounded-full ${isMobilePanelOpen && activePanel === "chat" ? "bg-[#141414] text-white" : "bg-[#F4F4F2] text-[#141414]"}`}
+            className={`size-10 min-w-10 overflow-visible rounded-full lg:hidden ${isMobilePanelOpen && activePanel === "chat" ? "bg-[#141414] text-white" : "bg-[#F4F4F2] text-[#141414]"}`}
             onPress={openChatPanel}
           >
             <span className="relative flex size-5 items-center justify-center">
