@@ -85,6 +85,7 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
   const [actionError, setActionError] = useState("");
   const [pendingJoinRequests, setPendingJoinRequests] = useState<PendingJoinRequest[]>([]);
   const [lastRemoteSpeakerId, setLastRemoteSpeakerId] = useState<string>();
+  const [canShareScreen, setCanShareScreen] = useState(false);
   const call = useCall();
   const hooks = useCallStateHooks();
   const callingState = hooks.useCallCallingState();
@@ -145,6 +146,13 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
       });
     }
   }, [activePanel, call?.id, isMobilePanelOpen, showChatPanel, toast]);
+
+  useEffect(() => {
+    setCanShareScreen(
+      typeof navigator !== "undefined" &&
+      typeof navigator.mediaDevices?.getDisplayMedia === "function",
+    );
+  }, []);
 
   useEffect(() => {
     if (dominantSpeaker && !dominantSpeaker.isLocalParticipant) {
@@ -365,6 +373,31 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
     }
   };
 
+  const screenShareDisabled = !canShareScreen && isScreenShareOff;
+  const screenShareUnavailableLabel = "Screen sharing isn't supported on this device";
+
+  const toggleScreenShare = () => {
+    if (screenShareDisabled) {
+      toast({
+        title: "Screen sharing isn't supported",
+        description: "Try joining from a desktop browser to share your screen.",
+      });
+      return;
+    }
+    void runCallAction("Screen sharing", async () => {
+      try {
+        await screenShare.toggle();
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : "";
+        if (/getDisplayMedia|display media|not a function/i.test(message)) {
+          setCanShareScreen(false);
+          throw new Error(screenShareUnavailableLabel);
+        }
+        throw cause;
+      }
+    });
+  };
+
   const isDockDocked = Boolean(screenShareParticipant) || isGrid;
 
   const callControlDock = (
@@ -393,9 +426,23 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
       </Button>
       <Button
         isIconOnly
-        aria-label={isScreenShareOff ? "Share screen" : "Stop screen sharing"}
-        className={`hidden size-11 min-w-11 rounded-full sm:flex lg:border lg:border-black/10 lg:shadow-sm ${isScreenShareOff ? "bg-[#F4F4F2] text-[#141414] lg:bg-[#E8E8E6]" : "bg-[#DCE5E1] text-[#141414] lg:bg-[#C9D8D1]"}`}
-        onPress={() => runCallAction("Screen sharing", () => screenShare.toggle())}
+        isDisabled={screenShareDisabled}
+        aria-label={
+          screenShareDisabled
+            ? screenShareUnavailableLabel
+            : isScreenShareOff
+              ? "Share screen"
+              : "Stop screen sharing"
+        }
+        title={screenShareDisabled ? screenShareUnavailableLabel : undefined}
+        className={`hidden size-11 min-w-11 rounded-full sm:flex lg:border lg:border-black/10 lg:shadow-sm ${
+          screenShareDisabled
+            ? "bg-[#F4F4F2] text-zinc-400 opacity-50 lg:bg-[#E8E8E6]"
+            : isScreenShareOff
+              ? "bg-[#F4F4F2] text-[#141414] lg:bg-[#E8E8E6]"
+              : "bg-[#DCE5E1] text-[#141414] lg:bg-[#C9D8D1]"
+        }`}
+        onPress={toggleScreenShare}
       >
         <MonitorUp size={18} aria-hidden="true" />
       </Button>
@@ -422,13 +469,15 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
         </DropdownTrigger>
         <DropdownMenu
           aria-label="More call controls"
+          disabledKeys={screenShareDisabled ? ["share-screen"] : []}
           className="min-w-52 rounded-2xl border border-black/5 bg-white p-2 text-[#141414]"
         >
           <DropdownItem
             key="share-screen"
-            className="rounded-xl px-3 py-2 data-[hover=true]:bg-[#F4F4F2]"
+            description={screenShareDisabled ? "Not supported on this device" : undefined}
+            className="rounded-xl px-3 py-2 data-[disabled=true]:opacity-50 data-[hover=true]:bg-[#F4F4F2]"
             startContent={<MonitorUp size={16} aria-hidden="true" />}
-            onPress={() => runCallAction("Screen sharing", () => screenShare.toggle())}
+            onPress={toggleScreenShare}
           >
             {isScreenShareOff ? "Share screen" : "Stop screen sharing"}
           </DropdownItem>
