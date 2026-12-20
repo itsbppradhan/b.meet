@@ -230,10 +230,14 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
     (dominantSpeaker && !dominantSpeaker.isLocalParticipant ? dominantSpeaker : undefined) ||
     remoteParticipants.find((participant) => participant.sessionId === lastRemoteSpeakerId) ||
     remoteParticipants[0];
+  const orderedParticipants = [
+    ...participants.filter((participant) => participant.isLocalParticipant),
+    ...remoteParticipants,
+  ];
   const spotlight =
     screenShareParticipant || activeRemoteSpeaker || localParticipant || participants[0];
   const spotlightTrack = screenShareParticipant ? "screenShareTrack" : "videoTrack";
-  const otherParticipants = participants.filter(
+  const otherParticipants = orderedParticipants.filter(
     (participant) => participant.sessionId !== spotlight?.sessionId,
   );
   const isOwner = Boolean(
@@ -555,11 +559,11 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
         </div>
       </header>
 
-      <div className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <main className="relative flex min-h-0 flex-col gap-3 pb-20 lg:pb-0">
+      <div className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <main className="relative flex min-h-0 min-w-0 w-full flex-col gap-3 pb-20 lg:pb-0">
           {isGrid ? (
             <>
-              <ParticipantGrid participants={participants} />
+              <ParticipantGrid participants={orderedParticipants} />
               {callControlDock}
             </>
           ) : screenShareParticipant ? (

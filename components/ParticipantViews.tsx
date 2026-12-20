@@ -80,11 +80,11 @@ export const ParticipantStrip = ({ participants }: { participants: Participant[]
   if (participants.length === 0) return null;
 
   return (
-    <div className="relative h-24 w-full shrink-0 sm:h-28">
+    <div className="relative h-24 w-full min-w-0 shrink-0 overflow-hidden sm:h-28">
       <div
         ref={scrollerRef}
         onScroll={updateScrollState}
-        className="flex h-full w-full snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-full w-full min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Other participants"
       >
         {participants.map((participant) => (
@@ -177,12 +177,12 @@ export const ParticipantGrid = ({ participants }: { participants: Participant[] 
   }
 
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-      <div className="relative min-h-0 min-w-0 flex-1">
+    <div className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col gap-2">
+      <div className="relative min-h-0 w-full min-w-0 flex-1 overflow-hidden">
         <div
           ref={scrollerRef}
           onScroll={handleScroll}
-          className="flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex h-full w-full min-w-0 snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Participants grid"
         >
           {pages.map((pageParticipants, pageIndex) => (
