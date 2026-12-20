@@ -82,6 +82,27 @@ button:active, [role="button"]:active {
   height: 40px;
 }
 
+.str-video__video--screen-share {
+  object-fit: contain;
+  background-color: #141414;
+}
+
+.screen-share-stage .str-video__participant-view {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.screen-share-stage .str-video__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #141414;
+  border-radius: 0;
+}
+
 .glassmorphism {
   background: rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(4px);

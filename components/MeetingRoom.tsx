@@ -55,6 +55,7 @@ import { ToastAction } from "@/components/ui/toast";
 import ModalCloseButton from "@/components/ui/ModalCloseButton";
 import Loader from "./Loader";
 import MeetingChat from "./MeetingChat";
+import ScreenShareStage from "./ScreenShareStage";
 
 type SidePanel = "chat" | "participants";
 type Participant = ReturnType<ReturnType<typeof useCallStateHooks>["useParticipants"]>[number];
@@ -369,8 +370,16 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
     }
   };
 
+  const isDockDocked = Boolean(screenShareParticipant) && !isGrid;
+
   const callControlDock = (
-    <div className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-black/5 bg-white/95 p-2 backdrop-blur-xl lg:absolute lg:bottom-3 lg:gap-2">
+    <div
+      className={`fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-black/5 bg-white/95 p-2 backdrop-blur-xl lg:gap-2 ${
+        isDockDocked
+          ? "lg:static lg:mx-auto lg:shrink-0 lg:translate-x-0 lg:bg-[#F4F4F2]"
+          : "lg:absolute lg:bottom-3"
+      }`}
+    >
       <Button
         isIconOnly
         aria-label={isMicMuted ? "Turn microphone on" : "Turn microphone off"}
@@ -564,6 +573,23 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
               ))}
               {callControlDock}
             </div>
+          ) : screenShareParticipant ? (
+            <>
+              <ScreenShareStage
+                participant={screenShareParticipant}
+                isRecording={isRecording}
+                isTranscribing={isTranscribing}
+                captionText={captions.at(-1)?.text}
+              />
+              {otherParticipants.length > 0 && (
+                <div className="grid h-24 shrink-0 grid-cols-2 gap-2 sm:h-28 sm:grid-cols-4">
+                  {otherParticipants.slice(0, 4).map((participant) => (
+                    <ParticipantTile key={participant.sessionId} participant={participant} />
+                  ))}
+                </div>
+              )}
+              {callControlDock}
+            </>
           ) : (
             <>
               <div className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] bg-[#141414]">
