@@ -34,6 +34,7 @@ import {
   Captions,
   Camera,
   CameraOff,
+  Copy,
   LayoutGrid,
   Mic,
   MicOff,
@@ -248,6 +249,26 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
   );
   const title =
     typeof call.state.custom?.description === "string" ? call.state.custom.description : "Meeting room";
+  const meetingCode =
+    typeof call.state.custom?.meeting_code === "string" &&
+    /^\d{9}$/.test(call.state.custom.meeting_code)
+      ? call.state.custom.meeting_code
+      : undefined;
+  const getMeetingLink = () => new URL(
+    meetingCode
+      ? `/${meetingCode}`
+      : `/meeting/${call.id}?type=${encodeURIComponent(call.type)}`,
+    process.env.NEXT_PUBLIC_BASE_URL || window.location.origin,
+  ).toString();
+
+  const copyMeetingLink = async () => {
+    try {
+      await navigator.clipboard.writeText(getMeetingLink());
+      toast({ title: "Meeting link copied" });
+    } catch {
+      toast({ title: "Could not copy the meeting link" });
+    }
+  };
 
   const runCallAction = async (label: string, action: () => Promise<unknown>) => {
     setActionError("");
@@ -488,10 +509,12 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
           </Button>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-semibold sm:text-base">{title}</h1>
-            <p className="truncate text-xs text-zinc-500">Anshu Meet · {call.id}</p>
+            <p className="truncate text-xs text-zinc-500">
+              {meetingCode ? `Meeting number · ${meetingCode}` : `Anshu Meet · ${call.id}`}
+            </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             isIconOnly
             aria-label={isMobilePanelOpen && activePanel === "participants" ? "Close participants" : "Show participants"}
@@ -520,6 +543,14 @@ const MeetingRoom = ({ guest }: { guest?: Guest }) => {
                 </span>
               )}
             </span>
+          </Button>
+          <Button
+            isIconOnly
+            aria-label="Copy meeting link with meeting number"
+            className="size-10 min-w-10 rounded-full bg-[#F4F4F2] text-[#141414]"
+            onPress={copyMeetingLink}
+          >
+            <Copy size={17} aria-hidden="true" />
           </Button>
         </div>
       </header>

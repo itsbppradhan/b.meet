@@ -6,10 +6,12 @@ import { authOptions } from "@/auth";
 import { StreamClient } from "@stream-io/node-sdk";
 import { STREAM_CALL_TYPE } from "@/lib/stream-call-type";
 import { truncateMeetingChat } from "@/lib/meeting-chat";
+import { generateMeetingCode } from "@/actions/meeting-access.actions";
 
 const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 const apiSecret = process.env.STREAM_SECRET_KEY;
 const personalRoomIdKey = "personal_room_id";
+const personalRoomMeetingCodeKey = "personal_room_meeting_code";
 const pendingRevocationsKey = "personal_room_pending_revocations";
 
 const getClient = () => {
@@ -65,9 +67,45 @@ const getCurrentPersonalRoomId = async (client: StreamClient, userId: string) =>
   return currentRoom.id;
 };
 
-export async function getPersonalRoomId() {
+export async function getPersonalRoomDetails() {
   const user = await getSignedInUser();
-  return getCurrentPersonalRoomId(getClient(), user.id);
+  const client = getClient();
+  const roomId = await getCurrentPersonalRoomId(client, user.id);
+  const { calls } = await client.video.queryCalls({
+    filter_conditions: { id: roomId },
+    limit: 10,
+  });
+  const room = calls.find(
+    ({ call }) => call.id === roomId && call.type === STREAM_CALL_TYPE,
+  )?.call;
+  if (room && room.created_by?.id !== user.id) {
+    throw new Error("A personal room could not be verified as yours.");
+  }
+
+  const { custom } = await getUserProfile(client, user.id);
+  const storedCode = custom[personalRoomMeetingCodeKey];
+  const meetingCode =
+    typeof room?.custom.meeting_code === "string" && /^\d{9}$/.test(room.custom.meeting_code)
+      ? room.custom.meeting_code
+      : typeof storedCode === "string" && /^\d{9}$/.test(storedCode)
+        ? storedCode
+        : await generateMeetingCode();
+
+  if (room && room.custom.meeting_code !== meetingCode) {
+    await client.video.call(room.type, room.id).update({
+      custom: { ...room.custom, meeting_code: meetingCode },
+    });
+  }
+  if (storedCode !== meetingCode) {
+    await client.updateUsersPartial({
+      users: [{
+        id: user.id,
+        set: { [`custom.${personalRoomMeetingCodeKey}`]: meetingCode },
+      }],
+    });
+  }
+
+  return { id: roomId, meetingCode };
 }
 
 const revokePersonalRoom = async (client: StreamClient, roomId: string, userId: string) => {
@@ -98,12 +136,14 @@ export async function regeneratePersonalRoomLink() {
     : [];
   const roomIdsToRevoke = Array.from(new Set([personalRoomId, ...pendingRevocations]));
   const newRoomId = randomUUID();
+  const meetingCode = await generateMeetingCode();
 
   await client.updateUsersPartial({
     users: [{
       id: user.id,
       set: {
         [`custom.${personalRoomIdKey}`]: newRoomId,
+        [`custom.${personalRoomMeetingCodeKey}`]: meetingCode,
         [`custom.${pendingRevocationsKey}`]: roomIdsToRevoke,
       },
     }],

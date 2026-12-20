@@ -80,9 +80,20 @@ const MeetingTypeList = () => {
         },
       });
       setCallDetails(call);
-      toast({ title: mode === 'instant' ? 'Meeting created' : 'Meeting scheduled' });
       if (mode === 'instant') {
-        router.push(`/meeting/${call.id}?type=${encodeURIComponent(call.type)}`);
+        const link = new URL(
+          `/${meetingCode}`,
+          process.env.NEXT_PUBLIC_BASE_URL || window.location.origin,
+        ).toString();
+        try {
+          await navigator.clipboard.writeText(link);
+          toast({ title: 'Meeting link copied' });
+        } catch {
+          toast({ title: 'Meeting created, but the link could not be copied' });
+        }
+        router.push(`/meeting/${meetingCode}`);
+      } else {
+        toast({ title: 'Meeting scheduled' });
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -93,9 +104,16 @@ const MeetingTypeList = () => {
     }
   };
 
+  const meetingCode =
+    typeof callDetails?.state.custom?.meeting_code === "string" &&
+    /^\d{9}$/.test(callDetails.state.custom.meeting_code)
+      ? callDetails.state.custom.meeting_code
+      : undefined;
   const meetingLink = callDetails
     ? new URL(
-        `/meeting/${callDetails.id}?type=${encodeURIComponent(callDetails.type)}`,
+        meetingCode
+          ? `/${meetingCode}`
+          : `/meeting/${callDetails.id}?type=${encodeURIComponent(callDetails.type)}`,
         process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000',
       ).toString()
     : '';
@@ -245,7 +263,8 @@ const MeetingTypeList = () => {
         handleClick={() => {
           const input = values.link.trim();
           const meetingMatch = input.match(/\/meeting\/([^/?#]+)/);
-          const id = meetingMatch?.[1] || input;
+          const codeMatch = input.match(/\/(\d{9})(?:[?#]|$)/);
+          const id = meetingMatch?.[1] || codeMatch?.[1] || input;
           if (!/^(?:\d{9}|[\w-]{1,128})$/.test(id)) {
             setErrorMessage('Enter a valid B.Meet invitation link or meeting ID.');
             return;

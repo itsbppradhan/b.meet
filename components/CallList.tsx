@@ -228,7 +228,12 @@ const CallList = ({ type }: { type: CallListType }) => {
           isPreviousMeeting={type === "ended" || type === "canceled"}
           showCopyLink={call.type !== "default"}
           handleClick={() => window.location.assign(`/meeting/${call.id}?type=${encodeURIComponent(call.type)}`)}
-          link={`${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/meeting/${call.id}?type=${encodeURIComponent(call.type)}`}
+          link={`${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}${
+            typeof call.state.custom?.meeting_code === "string" &&
+            /^\d{9}$/.test(call.state.custom.meeting_code)
+              ? `/${call.state.custom.meeting_code}`
+              : `/meeting/${call.id}?type=${encodeURIComponent(call.type)}`
+          }`}
         />
       ))}
     </div>

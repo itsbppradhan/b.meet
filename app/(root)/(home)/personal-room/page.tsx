@@ -12,7 +12,7 @@ import {
   configurePersonalRoomAccess,
   getMeetingAccessSettings,
 } from "@/actions/meeting-access.actions";
-import { getPersonalRoomId } from "@/actions/settings.actions";
+import { getPersonalRoomDetails } from "@/actions/settings.actions";
 import GuestAccessToggle from "@/components/GuestAccessToggle";
 import MeetingApprovalSettings from "@/components/MeetingApprovalSettings";
 
@@ -20,9 +20,10 @@ const PersonalRoom = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const [meetingId, setMeetingId] = useState<string>();
-  const meetingLink = meetingId
+  const [meetingCode, setMeetingCode] = useState<string>();
+  const meetingLink = meetingCode
     ? new URL(
-        `/meeting/${encodeURIComponent(meetingId)}?personal=true&type=${encodeURIComponent(STREAM_CALL_TYPE)}`,
+        `/${encodeURIComponent(meetingCode)}`,
         process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
       ).toString()
     : "";
@@ -42,9 +43,12 @@ const PersonalRoom = () => {
     if (!user?.id) return;
     let active = true;
 
-    void getPersonalRoomId()
-      .then((roomId) => {
-        if (active) setMeetingId(roomId);
+    void getPersonalRoomDetails()
+      .then(({ id, meetingCode: code }) => {
+        if (active) {
+          setMeetingId(id);
+          setMeetingCode(code);
+        }
       })
       .catch((cause) => {
         if (active) {
@@ -99,7 +103,7 @@ const PersonalRoom = () => {
   }, [client, meetingId, toast]);
 
   const startRoom = async () => {
-    if (!client || !user?.id || !meetingId) {
+    if (!client || !user?.id || !meetingId || !meetingCode) {
       toast({ title: "Personal room is not ready yet" });
       return;
     }
@@ -117,6 +121,7 @@ const PersonalRoom = () => {
             description,
             is_personal_room: true,
             personal_room_owner_id: user.id,
+            meeting_code: meetingCode,
             allow_guests: allowGuests,
             require_approval: requireApproval,
             allowed_participants_encrypted: [],
@@ -124,7 +129,7 @@ const PersonalRoom = () => {
         },
       });
       await configurePersonalRoomAccess(meetingId, allowGuests, requireApproval, allowedParticipants);
-      router.push(`/meeting/${encodeURIComponent(meetingId)}?personal=true&type=${encodeURIComponent(call.type)}`);
+      router.push(`/meeting/${encodeURIComponent(meetingCode)}`);
     } catch (cause) {
       toast({
         title: "Could not start your personal room",
@@ -155,6 +160,12 @@ const PersonalRoom = () => {
         <p className="text-sm text-zinc-500">Room name</p>
         <p className="mt-1 text-lg font-medium text-[#141414]">{user?.name || "Your"} meeting room</p>
         <div className="mt-5 border-t border-black/5 pt-4">
+          <p className="text-sm text-zinc-500">Meeting number</p>
+          <p className="mt-1 font-mono text-lg font-semibold tracking-widest text-[#141414]">
+            {meetingCode || "Loading…"}
+          </p>
+        </div>
+        <div className="mt-5 border-t border-black/5 pt-4">
           <p className="text-sm text-zinc-500">Meeting ID</p>
           <p className="mt-1 break-all font-mono text-sm text-[#141414]">{meetingId || "Loading…"}</p>
         </div>
@@ -178,7 +189,7 @@ const PersonalRoom = () => {
         <Button
           className="h-12 rounded-full bg-[#141414] px-6 font-medium text-white"
           isLoading={isStarting}
-          isDisabled={!meetingId || isStarting}
+          isDisabled={!meetingId || !meetingCode || isStarting}
           onPress={startRoom}
         >
           Start personal meeting

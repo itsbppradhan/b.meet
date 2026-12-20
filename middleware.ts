@@ -6,7 +6,9 @@ export default withAuth({
   },
   callbacks: {
     authorized: ({ req, token }) =>
-      req.nextUrl.pathname === "/" || Boolean(token),
+      req.nextUrl.pathname === "/" ||
+      /^\d{9}$/.test(req.nextUrl.pathname.slice(1)) ||
+      Boolean(token),
   },
 });
 
